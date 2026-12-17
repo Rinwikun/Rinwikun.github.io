@@ -27,7 +27,7 @@ const links = [
       <span class="text-emerald-400">&lt;</span>Rinwikun<span class="text-emerald-400">/&gt;</span>
     </a>
 
-    <div class="flex items-center gap-5 sm:gap-7">
+    <div class="flex items-center gap-4 sm:gap-7">
       {
         links.map((link) => {
           const isCurrent = currentPath === link.href;
@@ -47,6 +47,42 @@ const links = [
           );
         })
       }
+      <button
+        id="theme-toggle"
+        type="button"
+        class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-zinc-700 text-zinc-300 transition-colors hover:border-emerald-400 hover:text-emerald-400"
+        aria-label="Switch to light mode"
+        aria-pressed="false"
+      >
+        <svg id="theme-toggle-icon" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+        </svg>
+      </button>
     </div>
   </nav>
 </header>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('#theme-toggle');
+  const icon = document.querySelector<SVGElement>('#theme-toggle-icon');
+
+  const updateThemeButton = (theme: string) => {
+    const isDark = theme === 'dark';
+    button?.setAttribute('aria-label', `Switch to ${isDark ? 'light' : 'dark'} mode`);
+    button?.setAttribute('aria-pressed', String(!isDark));
+    if (icon) {
+      icon.innerHTML = isDark
+        ? '<circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />'
+        : '<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" />';
+    }
+  };
+
+  updateThemeButton(document.documentElement.dataset.theme ?? 'dark');
+  button?.addEventListener('click', () => {
+    const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = nextTheme;
+    document.documentElement.style.colorScheme = nextTheme;
+    localStorage.setItem('portfolio-theme', nextTheme);
+    updateThemeButton(nextTheme);
+  });
+</script>

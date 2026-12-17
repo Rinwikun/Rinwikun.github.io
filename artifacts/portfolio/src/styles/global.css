@@ -36,3 +36,32 @@
     @apply max-w-2xl text-lg leading-8 text-zinc-400;
   }
 }
+
+/* Keep the existing dark palette while translating its zinc utilities for light mode. */
+@layer utilities {
+  html[data-theme='light'] {
+    color-scheme: light;
+    background-color: #fafafa !important;
+  }
+
+  html[data-theme='light'] body,
+  html[data-theme='light'] .bg-zinc-950 { background-color: #fafafa !important; }
+  html[data-theme='light'] .bg-zinc-900 { background-color: #f4f4f5 !important; }
+  html[data-theme='light'] .bg-zinc-800 { background-color: #e4e4e7 !important; }
+  html[data-theme='light'] .bg-zinc-700 { background-color: #d4d4d8 !important; }
+  html[data-theme='light'] .bg-zinc-900\/80 { background-color: rgb(244 244 245 / 0.8) !important; }
+  html[data-theme='light'] .bg-zinc-900\/60,
+  html[data-theme='light'] .bg-zinc-900\/50,
+  html[data-theme='light'] .bg-zinc-900\/40 { background-color: rgb(244 244 245 / 0.8) !important; }
+  html[data-theme='light'] .text-zinc-100 { color: #18181b !important; }
+  html[data-theme='light'] .text-zinc-300,
+  html[data-theme='light'] .text-zinc-200 { color: #3f3f46 !important; }
+  html[data-theme='light'] .text-zinc-400 { color: #52525b !important; }
+  html[data-theme='light'] .text-zinc-500 { color: #71717a !important; }
+  html[data-theme='light'] .text-zinc-600 { color: #71717a !important; }
+  html[data-theme='light'] .border-zinc-800,
+  html[data-theme='light'] .border-zinc-800\/80 { border-color: #e4e4e7 !important; }
+  html[data-theme='light'] .border-zinc-700 { border-color: #d4d4d8 !important; }
+  html[data-theme='light'] .ring-zinc-950 { --tw-ring-color: #fafafa !important; }
+  html[data-theme='light'] .shadow-zinc-950\/40 { --tw-shadow-color: rgb(24 24 27 / 0.08) !important; }
+}
