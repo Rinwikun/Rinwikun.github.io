@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import noteAiPreview from '../assets/Cuplikan layar 2026-12-17 201149.png';
 
 const projects = [
   {
@@ -8,6 +9,8 @@ const projects = [
     description: 'A cross-platform desktop app that turns natural-language instructions into terminal actions — reading system info or generating file and folder structures — powered by a local Ollama model.',
     tags: ['.NET 10', 'Avalonia UI', 'Ollama'],
     accent: 'emerald',
+    image: noteAiPreview,
+    imageAlt: 'Note AI Task application title screen',
     repoUrl: 'https://github.com/Rinwikun/NoteAITask', 
   },
   {
@@ -16,6 +19,8 @@ const projects = [
     description: 'A custom Minecraft launcher with live 3D skin previews, automatic version detection, and one-click launching — no console window, no manual setup.',
     tags: ['Electron', 'Node.js', 'skinview3d'],
     accent: 'indigo',
+    image: null,
+    imageAlt: 'LauncherMB project image placeholder',
     repoUrl: '#',
   },
 ];
@@ -58,7 +63,26 @@ const projects = [
             <span class="font-mono text-xs text-zinc-600">0{index + 1}</span>
           </div>
           <h2 class="mt-10 text-2xl font-semibold text-zinc-100">{project.title}</h2>
-          <p class="mt-4 flex-1 leading-7 text-zinc-400">{project.description}</p>
+          <div class="project-preview relative mt-4 h-28 flex-1 overflow-hidden leading-7">
+            <p class="project-description absolute inset-0 m-0 text-zinc-400">
+              {project.description}
+            </p>
+            <div class="project-image absolute inset-0 flex items-center justify-center overflow-hidden rounded-md border border-zinc-800 bg-zinc-950 p-4" aria-hidden="true">
+              {project.image ? (
+                <img
+                  src={project.image.src}
+                  alt={project.imageAlt}
+                  class="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105 group-focus:scale-105"
+                  loading="lazy"
+                />
+              ) : (
+                <div class="flex h-full w-full flex-col items-center justify-center rounded border border-dashed border-zinc-700 text-center">
+                  <span class="font-mono text-2xl font-semibold tracking-tight text-indigo-400">MB</span>
+                  <span class="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500">Project preview</span>
+                </div>
+              )}
+            </div>
+          </div>
           <ul class="mt-7 flex flex-wrap gap-2" aria-label={`${project.title} technologies`}>
             {project.tags.map((tag) => (
               <li class="rounded-full border border-zinc-800 px-3 py-1 font-mono text-xs text-zinc-500">{tag}</li>
@@ -85,3 +109,40 @@ const projects = [
     </p>
   </aside>
 </BaseLayout>
+
+<style>
+  .project-description,
+  .project-image {
+    transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1), opacity 350ms ease;
+  }
+
+  .project-description {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .project-image {
+    opacity: 0;
+    transform: translateX(1.5rem);
+    pointer-events: none;
+  }
+
+  .group:hover .project-description,
+  .group:focus .project-description {
+    opacity: 0;
+    transform: translateX(-1.5rem);
+  }
+
+  .group:hover .project-image,
+  .group:focus .project-image {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-description,
+    .project-image {
+      transition-duration: 0.01ms;
+    }
+  }
+</style>
