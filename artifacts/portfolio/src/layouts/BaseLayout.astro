@@ -47,7 +47,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
     <title>{title} · Rinwikun developer</title>
   </head>
   <body class="min-h-screen bg-zinc-950 text-zinc-300">
-    <div class="relative flex min-h-screen flex-col overflow-hidden">
+    <div class="relative flex min-h-screen flex-col overflow-x-clip">
       <div
         class="pointer-events-none absolute -left-40 -top-40 h-96 w-96 rounded-full bg-emerald-500/10 blur-3xl"
         aria-hidden="true"
