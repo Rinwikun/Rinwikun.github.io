@@ -70,6 +70,7 @@ const base = import.meta.env.BASE_URL.endsWith('/')
         <option value="all">Semua Kategori</option>
         <option value="furniture">Furniture</option>
         <option value="home-decoration">Dekorasi Rumah</option>
+        <option value="kitchen-accessories">Perlengkapan Dapur</option>
       </select>
     </div>
 
@@ -160,6 +161,7 @@ const base = import.meta.env.BASE_URL.endsWith('/')
   const API_URLS = [
     'https://dummyjson.com/products/category/furniture',
     'https://dummyjson.com/products/category/home-decoration',
+    'https://dummyjson.com/products/category/kitchen-accessories',
   ];
 
   interface Product {
@@ -193,8 +195,11 @@ const base = import.meta.env.BASE_URL.endsWith('/')
     }).format(idr);
   };
 
-  const formatCategoryLabel = (category: string): string =>
-    category === 'home-decoration' ? 'Dekorasi Rumah' : 'Furniture';
+  const formatCategoryLabel = (category: string): string => {
+    if (category === 'home-decoration') return 'Dekorasi Rumah';
+    if (category === 'kitchen-accessories') return 'Perlengkapan Dapur';
+    return 'Furniture';
+  };
 
   const createProductCard = (product: Product): HTMLElement => {
     const isOutOfStock = product.stock <= 0;
