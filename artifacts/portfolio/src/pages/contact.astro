@@ -60,15 +60,15 @@ const directWhatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURICompo
             for="contact-name"
             class="block font-mono text-xs uppercase tracking-[0.14em] text-zinc-500"
           >
-            Nama
+            Name
           </label>
           <input
             id="contact-name"
             name="name"
             type="text"
             required
-            placeholder="Nama kamu"
-            class="mt-2 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-4 py-3 text-sm text-zinc-100 outline-none transition-colors focus:border-emerald-400/60"
+              placeholder="Your name"
+              class="mt-2 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-4 py-3 text-sm text-zinc-100 outline-none transition-colors focus:border-emerald-400/60"
           />
         </div>
 
@@ -77,14 +77,14 @@ const directWhatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURICompo
             for="contact-message"
             class="block font-mono text-xs uppercase tracking-[0.14em] text-zinc-500"
           >
-            Pesan
+            Message
           </label>
           <textarea
             id="contact-message"
             name="message"
             rows="4"
             required
-            placeholder="Tulis pesan singkatmu di sini..."
+            placeholder="Write your short message here..."
             class="mt-2 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-4 py-3 text-sm text-zinc-100 outline-none transition-colors focus:border-emerald-400/60"
           ></textarea>
         </div>
@@ -93,7 +93,7 @@ const directWhatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURICompo
           type="submit"
           class="inline-flex items-center rounded-md bg-emerald-400 px-5 py-3 text-sm font-semibold text-zinc-950 transition-colors hover:bg-emerald-300"
         >
-          Kirim ke WhatsApp
+          Send to WhatsApp
         </button>
 
         <p
@@ -121,17 +121,17 @@ const directWhatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURICompo
 
     if (!name || !message) {
       if (statusEl) {
-        statusEl.textContent = 'Mohon isi nama dan pesan terlebih dahulu.';
+        statusEl.textContent = 'Please fill in your name and message.';
         statusEl.className = 'min-h-5 font-mono text-xs text-rose-400';
       }
       return;
     }
 
-    const text = `Halo, saya ${name}. ${message}`;
+    const text = `Hello, I am ${name}. ${message}`;
     const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`;
 
     if (statusEl) {
-      statusEl.textContent = 'Membuka WhatsApp di tab baru...';
+      statusEl.textContent = 'Opening WhatsApp in a new tab...';
       statusEl.className = 'min-h-5 font-mono text-xs text-emerald-400';
     }
 
