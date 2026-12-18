@@ -2,6 +2,10 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import noteAiPreview from '../assets/Cuplikan layar 2026-12-17 201149.png';
 
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
 const projects = [
   {
     type: 'personal project',
@@ -11,7 +15,8 @@ const projects = [
     accent: 'emerald',
     image: noteAiPreview,
     imageAlt: 'Note AI Task application title screen',
-    repoUrl: 'https://github.com/Rinwikun/NoteAITask', 
+    repoUrl: 'https://github.com/Rinwikun/NoteAITask',
+    isInternal: false,
   },
   {
     type: 'personal project',
@@ -22,6 +27,18 @@ const projects = [
     image: null,
     imageAlt: 'LauncherMB project image placeholder',
     repoUrl: '#',
+    isInternal: false,
+  },
+  {
+    type: 'web case study',
+    title: 'Katalog Produk Interaktif',
+    description: 'Katalog UMKM toko perabotan berbasis REST API dengan pencarian real-time, filter kategori & harga Rupiah, serta pemesanan langsung ke WhatsApp.',
+    tags: ['Astro', 'REST API', 'JavaScript'],
+    accent: 'emerald',
+    image: null,
+    imageAlt: 'Katalog Produk Interaktif Toko Perabotan',
+    repoUrl: `${base}catalog/`,
+    isInternal: true,
   },
 ];
 ---
@@ -44,9 +61,9 @@ const projects = [
       projects.map((project, index) => (
         <a
           href={project.repoUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`${project.title} on GitHub`}
+          target={project.isInternal ? undefined : '_blank'}
+          rel={project.isInternal ? undefined : 'noopener noreferrer'}
+          aria-label={project.isInternal ? `Open ${project.title}` : `${project.title} on GitHub`}
           class="group flex min-h-80 flex-col rounded-lg border border-zinc-800 bg-zinc-900/50 p-6 transition-colors hover:border-zinc-700"
           data-aos="fade-up"
           data-aos-delay={index * 90}
@@ -89,7 +106,7 @@ const projects = [
             ))}
           </ul>
           <span class="mt-5 inline-flex items-center gap-1.5 font-mono text-xs text-zinc-600 transition-colors group-hover:text-emerald-400">
-            View on GitHub
+            {project.isInternal ? 'Open Catalog' : 'View on GitHub'}
             <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
               <path d="M6 3h7v7M13 3L3 13" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
