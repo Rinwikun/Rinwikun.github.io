@@ -1,355 +1,396 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/global.css';
 
 const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 ---
 
-<BaseLayout
-  title="Catalog · Toko Perabotan"
-  description="Katalog produk perabotan interaktif dari REST API dengan pencarian, filter kategori, filter harga Rupiah, dan pemesanan langsung via WhatsApp."
->
-  <div class="mb-8 flex flex-wrap items-center justify-between gap-4" data-aos="fade-up">
-    <a
-      href={`${base}projects/`}
-      class="inline-flex items-center gap-2 font-mono text-xs text-zinc-400 transition-colors hover:text-emerald-400"
-    >
-      <span aria-hidden="true">←</span> Kembali ke Projects
-    </a>
-    <span class="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 font-mono text-xs text-emerald-400">
-      UMKM Studi Kasus · Toko Perabotan
-    </span>
-  </div>
+<!doctype html>
+<html lang="id" class="bg-stone-50 text-stone-800">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Katalog Perabotan &amp; Dekorasi Rumah</title>
+    <meta
+      name="description"
+      content="Katalog produk perabotan, dekorasi rumah, dan perlengkapan dapur dengan pencarian, filter kategori, filter harga Rupiah, dan pemesanan langsung via WhatsApp."
+    />
+    <link rel="icon" href={`${base}favicon_io/favicon.ico`} />
+    <link rel="apple-touch-icon" sizes="180x180" href={`${base}favicon_io/apple-touch-icon.png`} />
+    <link rel="icon" type="image/png" sizes="32x32" href={`${base}favicon_io/favicon-32x32.png`} />
+    <link rel="icon" type="image/png" sizes="16x16" href={`${base}favicon_io/favicon-16x16.png`} />
+    <link rel="manifest" href={`${base}favicon_io/site.webmanifest`} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
 
-  <header class="max-w-3xl" data-aos="fade-up">
-    <p class="eyebrow">interactive product catalog</p>
-    <h1 class="mt-4 text-4xl font-semibold tracking-tight text-zinc-100 sm:text-5xl">
-      Katalog Perabotan &amp; Dekorasi Rumah
-    </h1>
-    <p class="prose-note mt-5">
-      Membantu pelanggan mencari perabotan dengan cepat berdasarkan nama,
-      kategori, dan rentang harga — lalu langsung pesan lewat WhatsApp tanpa
-      perlu tanya foto satu per satu.
-    </p>
-  </header>
-
-  <!-- Search & Filter Controls -->
-  <section
-    aria-label="Pencarian dan filter produk"
-    class="mt-10 grid gap-4 rounded-lg border border-zinc-800 bg-zinc-900/50 p-4 sm:grid-cols-3 sm:p-5"
-    data-aos="fade-up"
-    data-aos-delay="80"
-  >
-    <div>
-      <label
-        for="search-input"
-        class="block font-mono text-xs uppercase tracking-[0.14em] text-zinc-500"
-      >
-        Cari Produk
-      </label>
-      <input
-        id="search-input"
-        type="search"
-        placeholder="Contoh: sofa, bed, lamp..."
-        class="mt-2 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 outline-none transition-colors focus:border-emerald-400/60"
-      />
-    </div>
-
-    <div>
-      <label
-        for="category-filter"
-        class="block font-mono text-xs uppercase tracking-[0.14em] text-zinc-500"
-      >
-        Kategori
-      </label>
-      <select
-        id="category-filter"
-        class="mt-2 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 outline-none transition-colors focus:border-emerald-400/60"
-      >
-        <option value="all">Semua Kategori</option>
-        <option value="furniture">Furniture</option>
-        <option value="home-decoration">Dekorasi Rumah</option>
-        <option value="kitchen-accessories">Perlengkapan Dapur</option>
-      </select>
-    </div>
-
-    <div>
-      <label
-        for="price-filter"
-        class="block font-mono text-xs uppercase tracking-[0.14em] text-zinc-500"
-      >
-        Rentang Harga (IDR)
-      </label>
-      <select
-        id="price-filter"
-        class="mt-2 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 outline-none transition-colors focus:border-emerald-400/60"
-      >
-        <option value="all">Semua Harga</option>
-        <option value="under-2m">Di bawah Rp 2.000.000</option>
-        <option value="2m-10m">Rp 2.000.000 – Rp 10.000.000</option>
-        <option value="over-10m">Di atas Rp 10.000.000</option>
-      </select>
-    </div>
-  </section>
-
-  <!-- Summary & Business Note -->
-  <div class="mt-6 flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-zinc-500">
-    <p id="catalog-count">Memuat produk...</p>
-    <p>Kurs estimasi: $1 = Rp 16.000 · Harga perkiraan</p>
-  </div>
-
-  <!-- Dynamic Catalog Container -->
-  <section id="catalog-container" class="mt-6" aria-live="polite">
-    <div id="catalog-loading" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {Array.from({ length: 6 }).map(() => (
-        <div class="flex h-96 animate-pulse flex-col rounded-lg border border-zinc-800 bg-zinc-900/40 p-5">
-          <div class="h-44 w-full rounded-md bg-zinc-800"></div>
-          <div class="mt-4 h-4 w-24 rounded bg-zinc-800"></div>
-          <div class="mt-3 h-6 w-3/4 rounded bg-zinc-800"></div>
-          <div class="mt-auto h-10 w-full rounded bg-zinc-800"></div>
+  <body class="min-h-screen bg-stone-50 font-sans text-stone-800 antialiased">
+    <!-- Top Store Bar -->
+    <header class="sticky top-0 z-50 border-b border-stone-200 bg-white/85 backdrop-blur-md">
+      <div class="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-600 text-sm font-bold text-white">
+            PR
+          </span>
+          <div>
+            <p class="text-sm font-semibold text-stone-900">PerabotRumah</p>
+            <p class="text-xs text-stone-500">Katalog Perabotan &amp; Dekorasi</p>
+          </div>
         </div>
-      ))}
-    </div>
 
-    <div
-      id="catalog-error"
-      class="hidden rounded-lg border border-rose-500/30 bg-rose-500/10 p-6 text-center"
-    >
-      <p class="text-base font-medium text-zinc-100">
-        Maaf, katalog produk gagal dimuat.
-      </p>
-      <p class="mt-2 text-sm text-zinc-400">
-        Periksa koneksi internetmu atau coba muat ulang data dari server.
-      </p>
-      <button
-        id="retry-btn"
-        type="button"
-        class="mt-4 inline-flex items-center rounded-md bg-emerald-400 px-4 py-2 text-sm font-semibold text-zinc-950 transition-colors hover:bg-emerald-300"
-      >
-        Coba Lagi
-      </button>
-    </div>
+        <a
+          href={`${base}projects/`}
+          class="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-stone-50 px-3.5 py-2 text-xs font-medium text-stone-600 transition-colors hover:border-stone-300 hover:bg-stone-100 hover:text-stone-900"
+        >
+          <span aria-hidden="true">←</span> Kembali ke Portofolio
+        </a>
+      </div>
+    </header>
 
-    <div
-      id="catalog-empty"
-      class="hidden rounded-lg border border-dashed border-zinc-700 p-10 text-center"
-    >
-      <p class="text-lg font-medium text-zinc-100">Produk tidak ditemukan</p>
-      <p class="mt-2 text-sm text-zinc-400">
-        Coba ubah kata kunci pencarian atau pilih rentang harga yang lain.
-      </p>
-      <button
-        id="reset-btn"
-        type="button"
-        class="mt-4 inline-flex items-center rounded-md border border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:border-emerald-400 hover:text-emerald-300"
-      >
-        Reset Filter
-      </button>
-    </div>
-
-    <div
-      id="catalog-grid"
-      class="hidden grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
-    ></div>
-  </section>
-</BaseLayout>
-
-<script>
-  const WHATSAPP_NUMBER = '62823002298341';
-  const EXCHANGE_RATE = 16000;
-  const API_URLS = [
-    'https://dummyjson.com/products/category/furniture',
-    'https://dummyjson.com/products/category/home-decoration',
-    'https://dummyjson.com/products/category/kitchen-accessories',
-  ];
-
-  interface Product {
-    id: number;
-    title: string;
-    category: string;
-    price: number;
-    stock: number;
-    thumbnail: string;
-  }
-
-  let allProducts: Product[] = [];
-
-  const searchInput = document.querySelector<HTMLInputElement>('#search-input');
-  const categoryFilter = document.querySelector<HTMLSelectElement>('#category-filter');
-  const priceFilter = document.querySelector<HTMLSelectElement>('#price-filter');
-  const countEl = document.querySelector<HTMLParagraphElement>('#catalog-count');
-  const loadingEl = document.querySelector<HTMLDivElement>('#catalog-loading');
-  const errorEl = document.querySelector<HTMLDivElement>('#catalog-error');
-  const emptyEl = document.querySelector<HTMLDivElement>('#catalog-empty');
-  const gridEl = document.querySelector<HTMLDivElement>('#catalog-grid');
-  const retryBtn = document.querySelector<HTMLButtonElement>('#retry-btn');
-  const resetBtn = document.querySelector<HTMLButtonElement>('#reset-btn');
-
-  const formatRupiah = (usdPrice: number): string => {
-    const idr = Math.round(usdPrice * EXCHANGE_RATE);
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      maximumFractionDigits: 0,
-    }).format(idr);
-  };
-
-  const formatCategoryLabel = (category: string): string => {
-    if (category === 'home-decoration') return 'Dekorasi Rumah';
-    if (category === 'kitchen-accessories') return 'Perlengkapan Dapur';
-    return 'Furniture';
-  };
-
-  const createProductCard = (product: Product): HTMLElement => {
-    const isOutOfStock = product.stock <= 0;
-    const priceIdr = Math.round(product.price * EXCHANGE_RATE);
-
-    const waMessage = isOutOfStock
-      ? `Halo, saya mau dikabari kalau produk ${product.title} sudah tersedia kembali.`
-      : `Halo, saya mau pesan ${product.title} (${formatRupiah(product.price)}). Apakah masih tersedia?`;
-
-    const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMessage)}`;
-
-    const card = document.createElement('article');
-    card.className =
-      'flex flex-col overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900/50 transition-colors hover:border-zinc-700';
-
-    card.innerHTML = `
-      <div class="relative aspect-[4/3] w-full overflow-hidden border-b border-zinc-800 bg-zinc-950">
-        <img
-          src="${product.thumbnail}"
-          alt="${product.title}"
-          loading="lazy"
-          class="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
-        />
-        <span class="absolute left-3 top-3 rounded-full border border-zinc-700 bg-zinc-950/85 px-2.5 py-1 font-mono text-[11px] text-zinc-200 backdrop-blur-sm">
-          ${formatCategoryLabel(product.category)}
+    <main class="mx-auto w-full max-w-6xl px-5 pb-20 pt-10 sm:px-8 sm:pt-12">
+      <!-- Store Hero -->
+      <section class="max-w-3xl">
+        <span class="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
+          Pesan Cepat via WhatsApp
         </span>
-        ${
-          isOutOfStock
-            ? '<span class="absolute right-3 top-3 rounded-full bg-rose-500/90 px-2.5 py-1 font-mono text-[11px] font-medium text-white">Stok habis</span>'
-            : `<span class="absolute right-3 top-3 rounded-full border border-emerald-400/40 bg-zinc-950/85 px-2.5 py-1 font-mono text-[11px] text-emerald-400 backdrop-blur-sm">Stok: ${product.stock}</span>`
-        }
-      </div>
-      <div class="flex flex-1 flex-col p-5">
-        <h2 class="text-lg font-semibold text-zinc-100">${product.title}</h2>
-        <div class="mt-2">
-          <p class="font-mono text-base font-semibold text-emerald-400">
-            ${formatRupiah(product.price)}
-          </p>
-          <p class="font-mono text-[11px] text-zinc-500">
-            Harga perkiraan ($${product.price})
-          </p>
-        </div>
-        <div class="mt-auto pt-5">
-          <a
-            href="${waUrl}"
-            target="_blank"
-            rel="noopener noreferrer"
-            data-price-idr="${priceIdr}"
-            class="inline-flex w-full items-center justify-center rounded-md px-4 py-2.5 text-sm font-semibold transition-colors ${
-              isOutOfStock
-                ? 'border border-zinc-700 text-zinc-200 hover:border-emerald-400 hover:text-emerald-300'
-                : 'bg-emerald-400 text-zinc-950 hover:bg-emerald-300'
-            }"
+        <h1 class="mt-4 text-3xl font-bold tracking-tight text-stone-900 sm:text-5xl">
+          Katalog Perabotan &amp; Dekorasi Rumah
+        </h1>
+        <p class="mt-4 text-base leading-7 text-stone-600 sm:text-lg">
+          Temukan furniture, dekorasi ruang, dan perlengkapan dapur dengan mudah.
+          Cari produk yang kamu butuhkan, cek perkiraan harga, lalu pesan langsung
+          lewat WhatsApp.
+        </p>
+      </section>
+
+      <!-- Search & Filter Controls -->
+      <section
+        aria-label="Pencarian dan filter produk"
+        class="mt-8 grid gap-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:grid-cols-3 sm:p-5"
+      >
+        <div>
+          <label
+            for="search-input"
+            class="block text-xs font-semibold uppercase tracking-wider text-stone-500"
           >
-            ${isOutOfStock ? 'Kabari saya kalau tersedia' : 'Pesan lewat WhatsApp'}
-          </a>
+            Cari Produk
+          </label>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Contoh: sofa, bed, lamp..."
+            class="mt-2 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-900 outline-none transition-colors focus:border-emerald-600 focus:bg-white"
+          />
         </div>
+
+        <div>
+          <label
+            for="category-filter"
+            class="block text-xs font-semibold uppercase tracking-wider text-stone-500"
+          >
+            Kategori
+          </label>
+          <select
+            id="category-filter"
+            class="mt-2 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-900 outline-none transition-colors focus:border-emerald-600 focus:bg-white"
+          >
+            <option value="all">Semua Kategori</option>
+            <option value="furniture">Furniture</option>
+            <option value="home-decoration">Dekorasi Rumah</option>
+            <option value="kitchen-accessories">Perlengkapan Dapur</option>
+          </select>
+        </div>
+
+        <div>
+          <label
+            for="price-filter"
+            class="block text-xs font-semibold uppercase tracking-wider text-stone-500"
+          >
+            Rentang Harga (IDR)
+          </label>
+          <select
+            id="price-filter"
+            class="mt-2 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-900 outline-none transition-colors focus:border-emerald-600 focus:bg-white"
+          >
+            <option value="all">Semua Harga</option>
+            <option value="under-2m">Di bawah Rp 2.000.000</option>
+            <option value="2m-10m">Rp 2.000.000 – Rp 10.000.000</option>
+            <option value="over-10m">Di atas Rp 10.000.000</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Summary & Business Note -->
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-3 text-xs font-medium text-stone-500">
+        <p id="catalog-count">Memuat produk...</p>
+        <p>Kurs estimasi: $1 = Rp 16.000 · Harga perkiraan</p>
       </div>
-    `;
 
-    const img = card.querySelector('img');
-    img?.addEventListener('error', () => {
-      img.src =
-        'data:image/svg+xml,' +
-        encodeURIComponent(
-          '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" fill="#18181b"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#71717a" font-family="monospace" font-size="14">Foto tidak tersedia</text></svg>'
-        );
-    });
+      <!-- Dynamic Catalog Container -->
+      <section id="catalog-container" class="mt-5" aria-live="polite">
+        <div id="catalog-loading" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map(() => (
+            <div class="flex h-96 animate-pulse flex-col rounded-2xl border border-stone-200 bg-white p-4">
+              <div class="h-48 w-full rounded-xl bg-stone-200"></div>
+              <div class="mt-4 h-4 w-24 rounded bg-stone-200"></div>
+              <div class="mt-3 h-6 w-3/4 rounded bg-stone-200"></div>
+              <div class="mt-auto h-10 w-full rounded-xl bg-stone-200"></div>
+            </div>
+          ))}
+        </div>
 
-    return card;
-  };
+        <div
+          id="catalog-error"
+          class="hidden rounded-2xl border border-rose-200 bg-rose-50 p-8 text-center"
+        >
+          <p class="text-base font-semibold text-stone-900">
+            Maaf, katalog produk gagal dimuat.
+          </p>
+          <p class="mt-2 text-sm text-stone-600">
+            Periksa koneksi internetmu atau coba muat ulang data dari server.
+          </p>
+          <button
+            id="retry-btn"
+            type="button"
+            class="mt-4 inline-flex items-center rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
+          >
+            Coba Lagi
+          </button>
+        </div>
 
-  const renderProducts = () => {
-    const query = (searchInput?.value ?? '').trim().toLowerCase();
-    const selectedCategory = categoryFilter?.value ?? 'all';
-    const selectedPrice = priceFilter?.value ?? 'all';
+        <div
+          id="catalog-empty"
+          class="hidden rounded-2xl border border-dashed border-stone-300 bg-white p-10 text-center"
+        >
+          <p class="text-lg font-semibold text-stone-900">Produk tidak ditemukan</p>
+          <p class="mt-2 text-sm text-stone-600">
+            Coba ubah kata kunci pencarian atau pilih rentang harga yang lain.
+          </p>
+          <button
+            id="reset-btn"
+            type="button"
+            class="mt-4 inline-flex items-center rounded-xl border border-stone-300 bg-stone-50 px-4 py-2 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-100"
+          >
+            Reset Filter
+          </button>
+        </div>
 
-    const filtered = allProducts.filter((product) => {
-      const matchesTitle = product.title.toLowerCase().includes(query);
-      const matchesCategory =
-        selectedCategory === 'all' || product.category === selectedCategory;
+        <div
+          id="catalog-grid"
+          class="hidden grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+        ></div>
+      </section>
+    </main>
 
-      const idr = product.price * EXCHANGE_RATE;
-      let matchesPrice = true;
-      if (selectedPrice === 'under-2m') matchesPrice = idr < 2_000_000;
-      else if (selectedPrice === '2m-10m')
-        matchesPrice = idr >= 2_000_000 && idr <= 10_000_000;
-      else if (selectedPrice === 'over-10m') matchesPrice = idr > 10_000_000;
+    <footer class="border-t border-stone-200 bg-white">
+      <div class="mx-auto flex w-full max-w-6xl flex-col gap-2 px-5 py-6 text-xs text-stone-500 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <p>PerabotRumah · Katalog Produk Interaktif UMKM</p>
+        <p>Pemesanan langsung via WhatsApp (+62 823-0022-98341)</p>
+      </div>
+    </footer>
 
-      return matchesTitle && matchesCategory && matchesPrice;
-    });
+    <script>
+      const WHATSAPP_NUMBER = '62823002298341';
+      const EXCHANGE_RATE = 16000;
+      const API_URLS = [
+        'https://dummyjson.com/products/category/furniture',
+        'https://dummyjson.com/products/category/home-decoration',
+        'https://dummyjson.com/products/category/kitchen-accessories',
+      ];
 
-    if (countEl) {
-      countEl.textContent = `Menampilkan ${filtered.length} dari ${allProducts.length} produk`;
-    }
-
-    if (!gridEl || !emptyEl) return;
-
-    gridEl.innerHTML = '';
-    if (filtered.length === 0) {
-      gridEl.classList.add('hidden');
-      emptyEl.classList.remove('hidden');
-      return;
-    }
-
-    emptyEl.classList.add('hidden');
-    gridEl.classList.remove('hidden');
-    filtered.forEach((product) => {
-      gridEl.appendChild(createProductCard(product));
-    });
-  };
-
-  const loadCatalog = async () => {
-    loadingEl?.classList.remove('hidden');
-    errorEl?.classList.add('hidden');
-    emptyEl?.classList.add('hidden');
-    gridEl?.classList.add('hidden');
-    if (countEl) countEl.textContent = 'Memuat produk...';
-
-    try {
-      const responses = await Promise.all(API_URLS.map((url) => fetch(url)));
-      for (const res of responses) {
-        if (!res.ok) {
-          throw new Error(`HTTP error ${res.status}`);
-        }
+      interface Product {
+        id: number;
+        title: string;
+        category: string;
+        price: number;
+        stock: number;
+        thumbnail: string;
       }
 
-      const payloads = await Promise.all(responses.map((res) => res.json()));
-      allProducts = payloads.flatMap((data) => data.products ?? []);
+      let allProducts: Product[] = [];
 
-      loadingEl?.classList.add('hidden');
-      renderProducts();
-    } catch (error) {
-      console.error('Gagal memuat katalog:', error);
-      loadingEl?.classList.add('hidden');
-      errorEl?.classList.remove('hidden');
-      if (countEl) countEl.textContent = 'Gagal memuat data produk';
-    }
-  };
+      const searchInput = document.querySelector<HTMLInputElement>('#search-input');
+      const categoryFilter = document.querySelector<HTMLSelectElement>('#category-filter');
+      const priceFilter = document.querySelector<HTMLSelectElement>('#price-filter');
+      const countEl = document.querySelector<HTMLParagraphElement>('#catalog-count');
+      const loadingEl = document.querySelector<HTMLDivElement>('#catalog-loading');
+      const errorEl = document.querySelector<HTMLDivElement>('#catalog-error');
+      const emptyEl = document.querySelector<HTMLDivElement>('#catalog-empty');
+      const gridEl = document.querySelector<HTMLDivElement>('#catalog-grid');
+      const retryBtn = document.querySelector<HTMLButtonElement>('#retry-btn');
+      const resetBtn = document.querySelector<HTMLButtonElement>('#reset-btn');
 
-  searchInput?.addEventListener('input', renderProducts);
-  categoryFilter?.addEventListener('change', renderProducts);
-  priceFilter?.addEventListener('change', renderProducts);
-  retryBtn?.addEventListener('click', loadCatalog);
-  resetBtn?.addEventListener('click', () => {
-    if (searchInput) searchInput.value = '';
-    if (categoryFilter) categoryFilter.value = 'all';
-    if (priceFilter) priceFilter.value = 'all';
-    renderProducts();
-  });
+      const formatRupiah = (usdPrice: number): string => {
+        const idr = Math.round(usdPrice * EXCHANGE_RATE);
+        return new Intl.NumberFormat('id-ID', {
+          style: 'currency',
+          currency: 'IDR',
+          maximumFractionDigits: 0,
+        }).format(idr);
+      };
 
-  loadCatalog();
-</script>
+      const formatCategoryLabel = (category: string): string => {
+        if (category === 'home-decoration') return 'Dekorasi Rumah';
+        if (category === 'kitchen-accessories') return 'Perlengkapan Dapur';
+        return 'Furniture';
+      };
+
+      const createProductCard = (product: Product): HTMLElement => {
+        const isOutOfStock = product.stock <= 0;
+        const priceIdr = Math.round(product.price * EXCHANGE_RATE);
+
+        const waMessage = isOutOfStock
+          ? `Halo, saya mau dikabari kalau produk ${product.title} sudah tersedia kembali.`
+          : `Halo, saya mau pesan ${product.title} (${formatRupiah(product.price)}). Apakah masih tersedia?`;
+
+        const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMessage)}`;
+
+        const card = document.createElement('article');
+        card.className =
+          'flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition-shadow hover:shadow-md';
+
+        card.innerHTML = `
+          <div class="relative aspect-[4/3] w-full overflow-hidden border-b border-stone-100 bg-stone-100">
+            <img
+              src="${product.thumbnail}"
+              alt="${product.title}"
+              loading="lazy"
+              class="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+            />
+            <span class="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-medium text-stone-700 shadow-sm backdrop-blur-sm">
+              ${formatCategoryLabel(product.category)}
+            </span>
+            ${
+              isOutOfStock
+                ? '<span class="absolute right-3 top-3 rounded-full bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm">Stok habis</span>'
+                : `<span class="absolute right-3 top-3 rounded-full bg-emerald-600/90 px-2.5 py-1 text-[11px] font-medium text-white shadow-sm backdrop-blur-sm">Stok: ${product.stock}</span>`
+            }
+          </div>
+          <div class="flex flex-1 flex-col p-5">
+            <h2 class="text-base font-semibold text-stone-900">${product.title}</h2>
+            <div class="mt-2">
+              <p class="text-lg font-bold text-emerald-700">
+                ${formatRupiah(product.price)}
+              </p>
+              <p class="text-xs text-stone-400">
+                Harga perkiraan ($${product.price})
+              </p>
+            </div>
+            <div class="mt-auto pt-5">
+              <a
+                href="${waUrl}"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-price-idr="${priceIdr}"
+                class="inline-flex w-full items-center justify-center rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${
+                  isOutOfStock
+                    ? 'border border-stone-300 bg-stone-50 text-stone-700 hover:bg-stone-100'
+                    : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                }"
+              >
+                ${isOutOfStock ? 'Kabari saya kalau tersedia' : 'Pesan lewat WhatsApp'}
+              </a>
+            </div>
+          </div>
+        `;
+
+        const img = card.querySelector('img');
+        img?.addEventListener('error', () => {
+          img.src =
+            'data:image/svg+xml,' +
+            encodeURIComponent(
+              '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" fill="#f5f5f4"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#78716c" font-family="sans-serif" font-size="14">Foto tidak tersedia</text></svg>'
+            );
+        });
+
+        return card;
+      };
+
+      const renderProducts = () => {
+        const query = (searchInput?.value ?? '').trim().toLowerCase();
+        const selectedCategory = categoryFilter?.value ?? 'all';
+        const selectedPrice = priceFilter?.value ?? 'all';
+
+        const filtered = allProducts.filter((product) => {
+          const matchesTitle = product.title.toLowerCase().includes(query);
+          const matchesCategory =
+            selectedCategory === 'all' || product.category === selectedCategory;
+
+          const idr = product.price * EXCHANGE_RATE;
+          let matchesPrice = true;
+          if (selectedPrice === 'under-2m') matchesPrice = idr < 2_000_000;
+          else if (selectedPrice === '2m-10m')
+            matchesPrice = idr >= 2_000_000 && idr <= 10_000_000;
+          else if (selectedPrice === 'over-10m') matchesPrice = idr > 10_000_000;
+
+          return matchesTitle && matchesCategory && matchesPrice;
+        });
+
+        if (countEl) {
+          countEl.textContent = `Menampilkan ${filtered.length} dari ${allProducts.length} produk`;
+        }
+
+        if (!gridEl || !emptyEl) return;
+
+        gridEl.innerHTML = '';
+        if (filtered.length === 0) {
+          gridEl.classList.add('hidden');
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+        gridEl.classList.remove('hidden');
+        filtered.forEach((product) => {
+          gridEl.appendChild(createProductCard(product));
+        });
+      };
+
+      const loadCatalog = async () => {
+        loadingEl?.classList.remove('hidden');
+        errorEl?.classList.add('hidden');
+        emptyEl?.classList.add('hidden');
+        gridEl?.classList.add('hidden');
+        if (countEl) countEl.textContent = 'Memuat produk...';
+
+        try {
+          const responses = await Promise.all(API_URLS.map((url) => fetch(url)));
+          for (const res of responses) {
+            if (!res.ok) {
+              throw new Error(`HTTP error ${res.status}`);
+            }
+          }
+
+          const payloads = await Promise.all(responses.map((res) => res.json()));
+          allProducts = payloads.flatMap((data) => data.products ?? []);
+
+          loadingEl?.classList.add('hidden');
+          renderProducts();
+        } catch (error) {
+          console.error('Gagal memuat katalog:', error);
+          loadingEl?.classList.add('hidden');
+          errorEl?.classList.remove('hidden');
+          if (countEl) countEl.textContent = 'Gagal memuat data produk';
+        }
+      };
+
+      searchInput?.addEventListener('input', renderProducts);
+      categoryFilter?.addEventListener('change', renderProducts);
+      priceFilter?.addEventListener('change', renderProducts);
+      retryBtn?.addEventListener('click', loadCatalog);
+      resetBtn?.addEventListener('click', () => {
+        if (searchInput) searchInput.value = '';
+        if (categoryFilter) categoryFilter.value = 'all';
+        if (priceFilter) priceFilter.value = 'all';
+        renderProducts();
+      });
+
+      loadCatalog();
+    </script>
+  </body>
+</html>
