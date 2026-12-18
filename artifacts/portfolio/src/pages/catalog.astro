@@ -43,12 +43,29 @@ const base = import.meta.env.BASE_URL.endsWith('/')
           </div>
         </div>
 
-        <a
-          href={`${base}projects/`}
-          class="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-stone-50 px-3.5 py-2 text-xs font-medium text-stone-600 transition-colors hover:border-stone-300 hover:bg-stone-100 hover:text-stone-900"
-        >
-          <span aria-hidden="true">←</span> Kembali ke Portofolio
-        </a>
+        <div class="flex items-center gap-2.5">
+          <button
+            id="cart-open-btn"
+            type="button"
+            class="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-700"
+            aria-label="Buka keranjang belanja"
+          >
+            <span>Keranjang</span>
+            <span
+              id="cart-badge"
+              class="inline-flex min-w-5 items-center justify-center rounded-full bg-white/20 px-1.5 py-0.5 text-[11px] font-bold"
+            >
+              0
+            </span>
+          </button>
+
+          <a
+            href={`${base}projects/`}
+            class="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-stone-50 px-3.5 py-2 text-xs font-medium text-stone-600 transition-colors hover:border-stone-300 hover:bg-stone-100 hover:text-stone-900"
+          >
+            <span aria-hidden="true">←</span> Portofolio
+          </a>
+        </div>
       </div>
     </header>
 
@@ -103,6 +120,7 @@ const base = import.meta.env.BASE_URL.endsWith('/')
             <option value="furniture">Furniture</option>
             <option value="home-decoration">Dekorasi Rumah</option>
             <option value="kitchen-accessories">Perlengkapan Dapur</option>
+            <option value="groceries">Kebutuhan Rumah</option>
           </select>
         </div>
 
@@ -194,6 +212,70 @@ const base = import.meta.env.BASE_URL.endsWith('/')
       </div>
     </footer>
 
+    <!-- Cart Drawer -->
+    <div
+      id="cart-backdrop"
+      class="fixed inset-0 z-50 hidden bg-stone-900/50 backdrop-blur-xs"
+      aria-hidden="true"
+    ></div>
+
+    <aside
+      id="cart-drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cart-title"
+      class="fixed inset-y-0 right-0 z-50 flex w-full max-w-md translate-x-full flex-col bg-white shadow-2xl transition-transform duration-300"
+    >
+      <div class="flex items-center justify-between border-b border-stone-200 px-5 py-4">
+        <div>
+          <h2 id="cart-title" class="text-base font-bold text-stone-900">
+            Keranjang Belanja
+          </h2>
+          <p id="cart-subtitle" class="text-xs text-stone-500">0 barang dipilih</p>
+        </div>
+        <button
+          id="cart-close-btn"
+          type="button"
+          aria-label="Tutup keranjang"
+          class="rounded-lg border border-stone-200 px-2.5 py-1.5 text-xs font-medium text-stone-600 transition-colors hover:bg-stone-100"
+        >
+          Tutup
+        </button>
+      </div>
+
+      <div id="cart-items" class="flex-1 space-y-3 overflow-y-auto p-5"></div>
+
+      <div class="border-t border-stone-200 bg-stone-50 p-5">
+        <div class="flex items-center justify-between text-sm">
+          <span class="font-medium text-stone-600">Total Perkiraan</span>
+          <span id="cart-total" class="text-lg font-bold text-emerald-700">Rp 0</span>
+        </div>
+        <p class="mt-1 text-[11px] text-stone-400">
+          Semua barang di keranjang akan dikirim dalam 1 pesan WhatsApp.
+        </p>
+
+        <div class="mt-4 flex gap-2.5">
+          <button
+            id="cart-clear-btn"
+            type="button"
+            class="rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Kosongkan
+          </button>
+          <a
+            id="cart-wa-btn"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-disabled="true"
+            class="inline-flex flex-1 items-center justify-center rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 aria-disabled:pointer-events-none aria-disabled:bg-stone-300"
+          >
+            Pesan Semua via WhatsApp
+          </a>
+        </div>
+      </div>
+    </aside>
+
     <script>
       const WHATSAPP_NUMBER = '62823002298341';
       const EXCHANGE_RATE = 16000;
@@ -201,6 +283,7 @@ const base = import.meta.env.BASE_URL.endsWith('/')
         'https://dummyjson.com/products/category/furniture',
         'https://dummyjson.com/products/category/home-decoration',
         'https://dummyjson.com/products/category/kitchen-accessories',
+        'https://dummyjson.com/products/category/groceries?limit=10',
       ];
 
       interface Product {
@@ -212,7 +295,26 @@ const base = import.meta.env.BASE_URL.endsWith('/')
         thumbnail: string;
       }
 
+      interface CartItem {
+        id: number;
+        title: string;
+        price: number;
+        stock: number;
+        thumbnail: string;
+        qty: number;
+      }
+
+      const CART_STORAGE_KEY = 'perabot-cart';
       let allProducts: Product[] = [];
+      let cart: CartItem[] = [];
+
+      try {
+        const saved = localStorage.getItem(CART_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) cart = parsed;
+        }
+      } catch {}
 
       const searchInput = document.querySelector<HTMLInputElement>('#search-input');
       const categoryFilter = document.querySelector<HTMLSelectElement>('#category-filter');
@@ -225,29 +327,219 @@ const base = import.meta.env.BASE_URL.endsWith('/')
       const retryBtn = document.querySelector<HTMLButtonElement>('#retry-btn');
       const resetBtn = document.querySelector<HTMLButtonElement>('#reset-btn');
 
-      const formatRupiah = (usdPrice: number): string => {
-        const idr = Math.round(usdPrice * EXCHANGE_RATE);
-        return new Intl.NumberFormat('id-ID', {
+      const cartOpenBtn = document.querySelector<HTMLButtonElement>('#cart-open-btn');
+      const cartCloseBtn = document.querySelector<HTMLButtonElement>('#cart-close-btn');
+      const cartBackdrop = document.querySelector<HTMLDivElement>('#cart-backdrop');
+      const cartDrawer = document.querySelector<HTMLElement>('#cart-drawer');
+      const cartBadge = document.querySelector<HTMLSpanElement>('#cart-badge');
+      const cartSubtitle = document.querySelector<HTMLParagraphElement>('#cart-subtitle');
+      const cartItemsEl = document.querySelector<HTMLDivElement>('#cart-items');
+      const cartTotalEl = document.querySelector<HTMLSpanElement>('#cart-total');
+      const cartClearBtn = document.querySelector<HTMLButtonElement>('#cart-clear-btn');
+      const cartWaBtn = document.querySelector<HTMLAnchorElement>('#cart-wa-btn');
+
+      const formatRupiahValue = (idrAmount: number): string =>
+        new Intl.NumberFormat('id-ID', {
           style: 'currency',
           currency: 'IDR',
           maximumFractionDigits: 0,
-        }).format(idr);
+        }).format(idrAmount);
+
+      const formatRupiah = (usdPrice: number): string =>
+        formatRupiahValue(Math.round(usdPrice * EXCHANGE_RATE));
+
+      const saveCart = () => {
+        try {
+          localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+        } catch {}
+      };
+
+      const getCartQty = (productId: number): number =>
+        cart.find((item) => item.id === productId)?.qty ?? 0;
+
+      const openCart = () => {
+        cartBackdrop?.classList.remove('hidden');
+        cartDrawer?.classList.remove('translate-x-full');
+      };
+
+      const closeCart = () => {
+        cartBackdrop?.classList.add('hidden');
+        cartDrawer?.classList.add('translate-x-full');
+      };
+
+      const renderCart = () => {
+        const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+        const totalIdr = cart.reduce(
+          (sum, item) => sum + Math.round(item.price * EXCHANGE_RATE) * item.qty,
+          0
+        );
+
+        if (cartBadge) cartBadge.textContent = String(totalQty);
+        if (cartSubtitle) {
+          cartSubtitle.textContent = `${totalQty} barang (${cart.length} jenis) dipilih`;
+        }
+        if (cartTotalEl) cartTotalEl.textContent = formatRupiahValue(totalIdr);
+        if (cartClearBtn) cartClearBtn.disabled = cart.length === 0;
+
+        if (cartWaBtn) {
+          if (cart.length === 0) {
+            cartWaBtn.href = '#';
+            cartWaBtn.setAttribute('aria-disabled', 'true');
+            cartWaBtn.textContent = 'Pesan Semua via WhatsApp';
+          } else {
+            const lines = cart.map((item, idx) => {
+              const subtotal = Math.round(item.price * EXCHANGE_RATE) * item.qty;
+              return `${idx + 1}. ${item.title} x${item.qty} = ${formatRupiahValue(subtotal)}`;
+            });
+            const message = [
+              'Halo, saya mau pesan dari PerabotRumah:',
+              ...lines,
+              '',
+              `Total perkiraan: ${formatRupiahValue(totalIdr)}`,
+              'Apakah semua barang tersebut masih tersedia?',
+            ].join('\n');
+
+            cartWaBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+            cartWaBtn.removeAttribute('aria-disabled');
+            cartWaBtn.textContent = `Pesan ${totalQty} Barang via WhatsApp`;
+          }
+        }
+
+        if (!cartItemsEl) return;
+        cartItemsEl.innerHTML = '';
+
+        if (cart.length === 0) {
+          cartItemsEl.innerHTML = `
+            <div class="rounded-xl border border-dashed border-stone-200 p-8 text-center">
+              <p class="text-sm font-medium text-stone-700">Keranjang masih kosong</p>
+              <p class="mt-1 text-xs text-stone-500">
+                Klik "+ Tambah ke Keranjang" pada produk yang ingin kamu pesan.
+              </p>
+            </div>
+          `;
+          return;
+        }
+
+        cart.forEach((item) => {
+          const itemIdr = Math.round(item.price * EXCHANGE_RATE);
+          const row = document.createElement('div');
+          row.className =
+            'flex gap-3 rounded-xl border border-stone-200 bg-white p-3';
+          row.innerHTML = `
+            <img
+              src="${item.thumbnail}"
+              alt="${item.title}"
+              class="h-16 w-16 shrink-0 rounded-lg bg-stone-100 object-cover"
+            />
+            <div class="flex flex-1 flex-col">
+              <div class="flex items-start justify-between gap-2">
+                <p class="text-xs font-semibold text-stone-900">${item.title}</p>
+                <button
+                  type="button"
+                  data-remove-id="${item.id}"
+                  class="text-[11px] font-medium text-rose-600 hover:underline"
+                >
+                  Hapus
+                </button>
+              </div>
+              <p class="mt-0.5 text-xs font-semibold text-emerald-700">
+                ${formatRupiahValue(itemIdr)}
+              </p>
+              <div class="mt-2 flex items-center justify-between">
+                <div class="inline-flex items-center rounded-lg border border-stone-200 bg-stone-50">
+                  <button
+                    type="button"
+                    data-dec-id="${item.id}"
+                    class="px-2.5 py-1 text-xs font-bold text-stone-700 hover:bg-stone-200"
+                    aria-label="Kurangi jumlah ${item.title}"
+                  >
+                    −
+                  </button>
+                  <span class="px-2.5 text-xs font-semibold text-stone-900">${item.qty}</span>
+                  <button
+                    type="button"
+                    data-inc-id="${item.id}"
+                    class="px-2.5 py-1 text-xs font-bold text-stone-700 hover:bg-stone-200 disabled:opacity-40"
+                    ${item.qty >= item.stock ? 'disabled' : ''}
+                    aria-label="Tambah jumlah ${item.title}"
+                  >
+                    +
+                  </button>
+                </div>
+                <span class="text-xs font-semibold text-stone-700">
+                  ${formatRupiahValue(itemIdr * item.qty)}
+                </span>
+              </div>
+            </div>
+          `;
+
+          row.querySelector(`[data-dec-id="${item.id}"]`)?.addEventListener('click', () => {
+            updateCartQty(item.id, item.qty - 1);
+          });
+          row.querySelector(`[data-inc-id="${item.id}"]`)?.addEventListener('click', () => {
+            updateCartQty(item.id, item.qty + 1);
+          });
+          row.querySelector(`[data-remove-id="${item.id}"]`)?.addEventListener('click', () => {
+            removeFromCart(item.id);
+          });
+
+          cartItemsEl.appendChild(row);
+        });
+      };
+
+      const addToCart = (product: Product) => {
+        if (product.stock <= 0) return;
+        const existing = cart.find((item) => item.id === product.id);
+        if (existing) {
+          if (existing.qty < product.stock) existing.qty += 1;
+        } else {
+          cart.push({
+            id: product.id,
+            title: product.title,
+            price: product.price,
+            stock: product.stock,
+            thumbnail: product.thumbnail,
+            qty: 1,
+          });
+        }
+        saveCart();
+        renderCart();
+        renderProducts();
+      };
+
+      const updateCartQty = (productId: number, nextQty: number) => {
+        if (nextQty <= 0) {
+          removeFromCart(productId);
+          return;
+        }
+        const item = cart.find((entry) => entry.id === productId);
+        if (!item) return;
+        item.qty = Math.min(nextQty, item.stock);
+        saveCart();
+        renderCart();
+        renderProducts();
+      };
+
+      const removeFromCart = (productId: number) => {
+        cart = cart.filter((item) => item.id !== productId);
+        saveCart();
+        renderCart();
+        renderProducts();
       };
 
       const formatCategoryLabel = (category: string): string => {
         if (category === 'home-decoration') return 'Dekorasi Rumah';
         if (category === 'kitchen-accessories') return 'Perlengkapan Dapur';
+        if (category === 'groceries') return 'Kebutuhan Rumah';
         return 'Furniture';
       };
 
       const createProductCard = (product: Product): HTMLElement => {
         const isOutOfStock = product.stock <= 0;
         const priceIdr = Math.round(product.price * EXCHANGE_RATE);
+        const inCartQty = getCartQty(product.id);
 
-        const waMessage = isOutOfStock
-          ? `Halo, saya mau dikabari kalau produk ${product.title} sudah tersedia kembali.`
-          : `Halo, saya mau pesan ${product.title} (${formatRupiah(product.price)}). Apakah masih tersedia?`;
-
+        const waMessage = `Halo, saya mau pesan ${product.title} (${formatRupiah(product.price)}). Apakah masih tersedia?`;
         const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMessage)}`;
 
         const card = document.createElement('article');
@@ -282,22 +574,44 @@ const base = import.meta.env.BASE_URL.endsWith('/')
               </p>
             </div>
             <div class="mt-auto pt-5">
-              <a
-                href="${waUrl}"
-                target="_blank"
-                rel="noopener noreferrer"
-                data-price-idr="${priceIdr}"
-                class="inline-flex w-full items-center justify-center rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${
-                  isOutOfStock
-                    ? 'border border-stone-300 bg-stone-50 text-stone-700 hover:bg-stone-100'
-                    : 'bg-emerald-600 text-white hover:bg-emerald-700'
-                }"
-              >
-                ${isOutOfStock ? 'Kabari saya kalau tersedia' : 'Pesan lewat WhatsApp'}
-              </a>
+              ${
+                isOutOfStock
+                  ? `<button
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                      class="inline-flex w-full cursor-not-allowed items-center justify-center rounded-xl border border-stone-200 bg-stone-100 px-4 py-2.5 text-sm font-semibold text-stone-400"
+                    >
+                      Stok habis — tidak dapat dipesan
+                    </button>`
+                  : `<div class="flex gap-2">
+                      <button
+                        type="button"
+                        data-add-cart
+                        data-price-idr="${priceIdr}"
+                        class="inline-flex flex-1 items-center justify-center rounded-xl bg-emerald-600 px-3.5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
+                      >
+                        ${inCartQty > 0 ? `+ Keranjang (${inCartQty})` : '+ Tambah ke Keranjang'}
+                      </button>
+                      <a
+                        href="${waUrl}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Pesan 1 langsung via WhatsApp"
+                        class="inline-flex items-center justify-center rounded-xl border border-stone-300 bg-stone-50 px-3 py-2.5 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-100"
+                      >
+                        WA
+                      </a>
+                    </div>`
+              }
             </div>
           </div>
         `;
+
+        const addCartBtn = card.querySelector<HTMLButtonElement>('[data-add-cart]');
+        addCartBtn?.addEventListener('click', () => {
+          addToCart(product);
+        });
 
         const img = card.querySelector('img');
         img?.addEventListener('error', () => {
@@ -367,7 +681,11 @@ const base = import.meta.env.BASE_URL.endsWith('/')
           }
 
           const payloads = await Promise.all(responses.map((res) => res.json()));
-          allProducts = payloads.flatMap((data) => data.products ?? []);
+          allProducts = payloads
+            .flatMap((data) => data.products ?? [])
+            .map((product, index) =>
+              index === 1 || index === 6 ? { ...product, stock: 0 } : product
+            );
 
           loadingEl?.classList.add('hidden');
           renderProducts();
@@ -390,6 +708,17 @@ const base = import.meta.env.BASE_URL.endsWith('/')
         renderProducts();
       });
 
+      cartOpenBtn?.addEventListener('click', openCart);
+      cartCloseBtn?.addEventListener('click', closeCart);
+      cartBackdrop?.addEventListener('click', closeCart);
+      cartClearBtn?.addEventListener('click', () => {
+        cart = [];
+        saveCart();
+        renderCart();
+        renderProducts();
+      });
+
+      renderCart();
       loadCatalog();
     </script>
   </body>
