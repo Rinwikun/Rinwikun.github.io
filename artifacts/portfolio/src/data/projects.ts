@@ -51,8 +51,8 @@ export const projects: ProjectItem[] = [
     id: 'katalog-produk',
     title: 'Katalog Produk',
     category: 'Web Application',
-    buildType: 'solo',
-    buildLabel: 'Project without AI',
+    buildType: 'ai-assisted',
+    buildLabel: 'Collaborative project with AI',
     stackLabel: 'Astro · REST API · JavaScript',
     summary:
       'Interactive SME furniture catalog powered by a REST API with real-time search, category and Rupiah price filtering, and direct WhatsApp ordering.',
