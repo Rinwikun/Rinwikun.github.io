@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { projects } from '../data/projects';
+import { BUILD_TYPES, projects } from '../data/projects';
 ---
 
 <BaseLayout
@@ -21,7 +21,9 @@ import { projects } from '../data/projects';
 
   <div class="mt-14 space-y-6">
     {
-      projects.map((project, index) => (
+      projects.map((project, index) => {
+        const buildBadge = BUILD_TYPES[project.buildType];
+        return (
         <article
           class="editorial-card group grid gap-6 p-5 sm:p-6 lg:grid-cols-[0.95fr_1.05fr] lg:items-center"
           data-aos="fade-up"
@@ -106,7 +108,7 @@ import { projects } from '../data/projects';
                 <span
                   class:list={[
                     'inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-medium tracking-tight',
-                    project.buildType === 'solo'
+                    buildBadge.isSolo
                       ? 'border-zinc-700 bg-zinc-100/5 text-zinc-200'
                       : 'border-zinc-800 bg-zinc-900/70 text-zinc-400',
                   ]}
@@ -114,13 +116,13 @@ import { projects } from '../data/projects';
                   <span
                     class:list={[
                       'h-1.5 w-1.5 rounded-full',
-                      project.buildType === 'solo'
+                      buildBadge.isSolo
                         ? 'bg-zinc-200'
                         : 'border border-zinc-400 bg-transparent',
                     ]}
                     aria-hidden="true"
                   />
-                  {project.buildLabel}
+                  {buildBadge.label}
                 </span>
               </div>
               <h2 class="mt-4 text-2xl font-semibold tracking-tight text-zinc-100">
@@ -150,7 +152,8 @@ import { projects } from '../data/projects';
             </div>
           </div>
         </article>
-      ))
+        );
+      })
     }
   </div>
 </BaseLayout>

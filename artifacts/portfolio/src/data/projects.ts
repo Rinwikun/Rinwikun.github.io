@@ -1,12 +1,24 @@
 import type { ImageMetadata } from 'astro';
 import noteAiPreview from '../assets/Cuplikan layar 2026-12-17 201149.png';
 
+export const BUILD_TYPES = {
+  'ai-assisted': {
+    label: 'Collaborative project with AI',
+    isSolo: false,
+  },
+  solo: {
+    label: 'Projects without AI',
+    isSolo: true,
+  },
+} as const;
+
+export type BuildType = keyof typeof BUILD_TYPES;
+
 export interface ProjectItem {
   id: string;
   title: string;
   category: string;
-  buildType: 'ai-assisted' | 'solo';
-  buildLabel: string;
+  buildType: BuildType;
   stackLabel: string;
   summary: string;
   tags: string[];
@@ -22,7 +34,6 @@ export const projects: ProjectItem[] = [
     title: 'NoteAI Task Terminal',
     category: 'Desktop Application',
     buildType: 'ai-assisted',
-    buildLabel: 'Collaborative project with AI',
     stackLabel: '.NET 10 · Avalonia UI · Ollama',
     summary:
       'Cross-platform desktop utility that converts natural-language prompts into terminal actions, reading system info and scaffolding file structures via a local Ollama model.',
@@ -37,7 +48,6 @@ export const projects: ProjectItem[] = [
     title: 'LauncherMB',
     category: 'Desktop Application',
     buildType: 'ai-assisted',
-    buildLabel: 'Collaborative project with AI',
     stackLabel: 'Electron · Node.js · 3D Skin',
     summary:
       'Custom Minecraft launcher with live 3D skin previews, automatic version discovery, and detached one-click launching without leaving a console window open.',
@@ -52,7 +62,6 @@ export const projects: ProjectItem[] = [
     title: 'Katalog Produk',
     category: 'Web Application',
     buildType: 'ai-assisted',
-    buildLabel: 'Collaborative project with AI',
     stackLabel: 'Astro · REST API · JavaScript',
     summary:
       'Interactive SME furniture catalog powered by a REST API with real-time search, category and Rupiah price filtering, and direct WhatsApp ordering.',
