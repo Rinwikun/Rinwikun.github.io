@@ -5,6 +5,8 @@ export interface ProjectItem {
   id: string;
   title: string;
   category: string;
+  buildType: 'ai-assisted' | 'solo';
+  buildLabel: string;
   stackLabel: string;
   summary: string;
   tags: string[];
@@ -19,9 +21,11 @@ export const projects: ProjectItem[] = [
     id: 'noteai-task-terminal',
     title: 'NoteAI Task Terminal',
     category: 'Desktop Application',
+    buildType: 'ai-assisted',
+    buildLabel: 'Collaborative project with AI',
     stackLabel: '.NET 10 · Avalonia UI · Ollama',
     summary:
-      'Cross-platform desktop utility that converts natural-language prompts into terminal actions — reading system info and scaffolding file structures via a local Ollama model.',
+      'Cross-platform desktop utility that converts natural-language prompts into terminal actions, reading system info and scaffolding file structures via a local Ollama model.',
     tags: ['.NET 10', 'Avalonia UI', 'C#', 'Ollama'],
     repoUrl: 'https://github.com/Rinwikun/NoteAITask',
     image: noteAiPreview,
@@ -32,6 +36,8 @@ export const projects: ProjectItem[] = [
     id: 'launchermb',
     title: 'LauncherMB',
     category: 'Desktop Application',
+    buildType: 'ai-assisted',
+    buildLabel: 'Collaborative project with AI',
     stackLabel: 'Electron · Node.js · 3D Skin',
     summary:
       'Custom Minecraft launcher with live 3D skin previews, automatic version discovery, and detached one-click launching without leaving a console window open.',
@@ -45,6 +51,8 @@ export const projects: ProjectItem[] = [
     id: 'katalog-produk',
     title: 'Katalog Produk',
     category: 'Web Application',
+    buildType: 'solo',
+    buildLabel: 'Project without AI',
     stackLabel: 'Astro · REST API · JavaScript',
     summary:
       'Interactive SME furniture catalog powered by a REST API with real-time search, category and Rupiah price filtering, and direct WhatsApp ordering.',

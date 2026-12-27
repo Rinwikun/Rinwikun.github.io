@@ -8,7 +8,7 @@
   {
     "date": "14\u201315 August 2026",
     "title": "Four root causes for one settings bug",
-    "body": "A settings-persistence bug in NoteAI Task Terminal took four separate root causes to fully explain: a race condition in model auto-detection, a silently swallowed exception in the save handler, one save button overwriting fields it didn\u2019t own, and a filesystem race after a file move. The real fix wasn\u2019t another patch \u2014 it was building the saved state from a single in-memory snapshot instead of re-reading the disk mid-save.",
+    "body": "A settings-persistence bug in NoteAI Task Terminal took four separate root causes to fully explain: a race condition in model auto-detection, a silently swallowed exception in the save handler, one save button overwriting fields it didn\u2019t own, and a filesystem race after a file move. The real fix wasn\u2019t another patch; it was building the saved state from a single in-memory snapshot instead of re-reading the disk mid-save.",
     "lesson": "When a bug needs a fourth patch, the architecture is the bug."
   },
   {
@@ -20,7 +20,7 @@
   {
     "date": "7 January 2026",
     "title": "Three days to build a Minecraft launcher",
-    "body": "Before writing a single line of UI, the first working piece of LauncherMB was scanner.js \u2014 a script that finds the .minecraft folder and reads which game versions are actually installed. Everything else, from the 3D skin preview to the launch button, was built on top of that one proven mechanic.",
+    "body": "Before writing a single line of UI, the first working piece of LauncherMB was scanner.js, a script that finds the .minecraft folder and reads which game versions are actually installed. Everything else, from the 3D skin preview to the launch button, was built on top of that one proven mechanic.",
     "lesson": "Prove the core mechanic works before designing anything around it."
   }
 ]
