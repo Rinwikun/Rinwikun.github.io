@@ -1,96 +1,237 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import profileImg from '../assets/profile.jpg';
+import entries from '../data/journey.json';
+import { projects } from '../data/projects';
 
 const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
+const hrefFor = (path: string) =>
+  path === '/' ? base : `${base}${path.replace(/^\/+/, '')}`;
+
+const recentNotes = entries.slice(0, 3);
 ---
 
 <BaseLayout
   title="Home"
-  description="Rinwikun's portfolio and learning log — projects that often start with AI, and code I read and edit myself."
+  description="Erwin Wijaya (Rinwikun) — Student developer focused on .NET, Electron, and Astro, building practical desktop tools and modern web apps."
 >
-  <section class="grid gap-14 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
+  <!-- Hero -->
+  <section class="grid gap-12 pt-4 sm:pt-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
     <div>
-      <p class="eyebrow" data-aos="fade-up">Rinwikun · always learning</p>
-      <h1
-        class="mt-6 max-w-3xl text-5xl font-semibold tracking-tight text-zinc-100 sm:text-7xl"
-        data-aos="fade-up"
-        data-aos-delay="100"
-      >
-        I let AI start it. I still make it mine.
-      </h1>
-      <p class="prose-note mt-7" data-aos="fade-up" data-aos-delay="160">
-        I'm Rinwikun. Most of my projects start with an AI writing the first
-        draft — frontend, backend, sometimes the server setup too. But I read
-        the code, edit it by hand, and fix it myself when it breaks. This is
-        where I keep track of what I've built and what I've learned along the way.
+      <p class="text-sm font-normal text-zinc-400" data-aos="fade-up">
+        Erwin Wijaya · Software &amp; Web Developer
       </p>
-      <div class="mt-9 flex flex-wrap gap-4" data-aos="fade-up" data-aos-delay="220">
-        <a
-          href={`${base}projects`}
-          class="inline-flex items-center rounded-md bg-emerald-400 px-5 py-3 text-sm font-semibold text-zinc-950 transition-colors hover:bg-emerald-300"
-        >
-          See what I'm building
+      <h1
+        class="mt-4 max-w-2xl text-4xl font-semibold leading-[1.1] tracking-[-0.03em] text-zinc-50 sm:text-[54px]"
+        data-aos="fade-up"
+        data-aos-delay="80"
+      >
+        Building desktop tools and modern web apps.
+      </h1>
+      <p
+        class="prose-note mt-5"
+        data-aos="fade-up"
+        data-aos-delay="140"
+      >
+        Student developer focused on .NET, Electron, and Astro — shipping
+        practical software and documenting what breaks along the way.
+      </p>
+      <div
+        class="mt-8 flex flex-wrap items-center gap-3"
+        data-aos="fade-up"
+        data-aos-delay="200"
+      >
+        <a href={hrefFor('/projects')} class="btn-primary">
+          View Work
         </a>
         <a
-          href={`${base}journey`}
-          class="inline-flex items-center rounded-md border border-zinc-700 px-5 py-3 text-sm font-medium text-zinc-200 transition-colors hover:border-indigo-400 hover:text-indigo-300"
+          href="https://github.com/Rinwikun"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-secondary"
         >
-          Read the learning log
+          GitHub
         </a>
       </div>
     </div>
 
-    <aside
-      class="overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950 shadow-2xl shadow-zinc-950/40"
-      data-aos="fade-left"
+    <div
+      class="flex justify-start lg:justify-end"
+      data-aos="fade-up"
+      data-aos-delay="120"
     >
-      <div class="flex items-center gap-2 border-b border-zinc-800 bg-zinc-900/80 px-4 py-3">
-        <span class="h-2.5 w-2.5 rounded-full bg-zinc-700" aria-hidden="true"></span>
-        <span class="h-2.5 w-2.5 rounded-full bg-indigo-400" aria-hidden="true"></span>
-        <span class="h-2.5 w-2.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
-        <span class="ml-2 font-mono text-[10px] text-zinc-600">focus.sh</span>
+      <div class="relative h-56 w-56 overflow-hidden rounded-full border border-zinc-800 bg-zinc-900 p-2 sm:h-72 sm:w-72">
+        <img
+          src={profileImg.src}
+          alt="Erwin Wijaya portrait"
+          width="288"
+          height="288"
+          class="h-full w-full rounded-full object-cover grayscale contrast-[1.05]"
+        />
       </div>
-      <div class="p-6 sm:p-7">
-        <p class="font-mono text-xs uppercase tracking-[0.18em] text-emerald-400">
-          ~/rinwikun/current-focus
-        </p>
-        <h2 class="mt-5 text-2xl font-semibold text-zinc-100">
-          From AI's first draft to something I understand.
-        </h2>
-        <p class="mt-4 leading-7 text-zinc-400">
-          Right now I'm getting faster at reading AI-generated code — enough
-          to know what to trust, what to rewrite, and what's actually broken.
-        </p>
-        <div class="mt-7 border-t border-zinc-800 pt-5">
-          <p class="font-mono text-xs leading-7 text-zinc-500">
-            <span class="text-indigo-400">$</span> ask ai scaffold project<br />
-            <span class="text-indigo-400">→</span> read what it wrote<br />
-            <span class="text-indigo-400">→</span> fix what's actually mine to fix<br />
-            <span class="text-emerald-400">✓</span> write down the lesson
-          </p>
-        </div>
-      </div>
-    </aside>
+    </div>
   </section>
 
-  <section class="mt-24 border-t border-zinc-800 pt-8">
+  <!-- Selected Work -->
+  <section class="mt-24 border-t border-zinc-800/80 pt-10" id="selected-work">
     <div
-      class="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between"
+      class="flex items-center justify-between gap-4"
       data-aos="fade-up"
     >
-      <div>
-        <p class="eyebrow">how to use this site</p>
-        <h2 class="mt-3 text-2xl font-semibold text-zinc-100">
-          A portfolio that shows the process.
-        </h2>
-      </div>
-      <p class="max-w-md text-sm leading-7 text-zinc-500">
-        Projects show what got built — often starting from an AI's first
-        pass. Journey notes show what I changed, broke, and figured out
-        along the way.
-      </p>
+      <h2 class="section-heading">Selected Work</h2>
+      <a
+        href={hrefFor('/projects')}
+        class="text-xs text-zinc-500 transition-colors hover:text-zinc-200"
+      >
+        View all →
+      </a>
     </div>
+
+    <div class="mt-6 grid gap-5 md:grid-cols-3">
+      {
+        projects.map((project, index) => (
+          <a
+            href={project.repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="editorial-card group flex flex-col overflow-hidden p-4"
+            data-aos="fade-up"
+            data-aos-delay={index * 80}
+          >
+            <div class="relative aspect-[16/10] w-full overflow-hidden rounded-lg border border-zinc-800/80 bg-[#0b0b0d]">
+              {project.image ? (
+                <img
+                  src={project.image.src}
+                  alt={project.imageAlt}
+                  class="h-full w-full object-cover opacity-90 transition-transform duration-500 ease-out group-hover:scale-[1.03] group-hover:opacity-100"
+                  loading="lazy"
+                />
+              ) : project.previewKind === 'launcher' ? (
+                <div class="flex h-full w-full flex-col justify-between p-3.5">
+                  <div class="flex items-center gap-1.5">
+                    <span class="h-1.5 w-1.5 rounded-full bg-zinc-700" />
+                    <span class="h-1.5 w-1.5 rounded-full bg-zinc-700" />
+                    <span class="h-1.5 w-1.5 rounded-full bg-zinc-700" />
+                    <span class="ml-1.5 font-mono text-[9px] text-zinc-600">LauncherMB</span>
+                  </div>
+                  <div class="grid flex-1 grid-cols-[1.2fr_0.8fr] items-center gap-3 pt-2.5">
+                    <div class="space-y-1.5">
+                      <div class="h-2 w-16 rounded-full bg-zinc-800" />
+                      <div class="h-6 rounded border border-zinc-800/80 bg-zinc-900/70" />
+                      <div class="h-6 rounded border border-zinc-800/80 bg-zinc-900/70" />
+                      <div class="mt-1 inline-flex h-5 items-center rounded bg-zinc-100 px-2.5 font-mono text-[8px] font-medium text-zinc-950">
+                        LAUNCH
+                      </div>
+                    </div>
+                    <div class="flex h-full items-center justify-center rounded border border-zinc-800/70 bg-zinc-900/40">
+                      <div class="flex flex-col items-center gap-0.5 opacity-80 transition-transform duration-500 group-hover:scale-105">
+                        <div class="h-5 w-5 rounded-[2px] border border-zinc-600 bg-zinc-700" />
+                        <div class="flex gap-0.5">
+                          <div class="h-6 w-2 rounded-[1px] bg-zinc-600" />
+                          <div class="h-6 w-5 rounded-[1px] border border-zinc-600 bg-zinc-500/80" />
+                          <div class="h-6 w-2 rounded-[1px] bg-zinc-600" />
+                        </div>
+                        <div class="flex gap-0.5">
+                          <div class="h-5 w-2 rounded-[1px] bg-zinc-700" />
+                          <div class="h-5 w-2 rounded-[1px] bg-zinc-700" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div class="flex h-full w-full flex-col justify-between p-3.5">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-1.5">
+                      <span class="h-1.5 w-1.5 rounded-full bg-zinc-700" />
+                      <span class="h-1.5 w-1.5 rounded-full bg-zinc-700" />
+                      <span class="h-1.5 w-1.5 rounded-full bg-zinc-700" />
+                    </div>
+                    <div class="h-2.5 w-20 rounded-full border border-zinc-800 bg-zinc-900" />
+                  </div>
+                  <div class="mt-3 grid flex-1 grid-cols-3 gap-2">
+                    <div class="flex flex-col gap-1.5 rounded border border-zinc-800/80 bg-zinc-900/50 p-2">
+                      <div class="flex-1 rounded bg-zinc-800/70" />
+                      <div class="h-1.5 w-3/4 rounded-full bg-zinc-700" />
+                    </div>
+                    <div class="flex flex-col gap-1.5 rounded border border-zinc-800/80 bg-zinc-900/50 p-2">
+                      <div class="flex-1 rounded bg-zinc-800/70" />
+                      <div class="h-1.5 w-2/3 rounded-full bg-zinc-700" />
+                    </div>
+                    <div class="flex flex-col gap-1.5 rounded border border-zinc-800/80 bg-zinc-900/50 p-2">
+                      <div class="flex-1 rounded bg-zinc-800/70" />
+                      <div class="h-1.5 w-4/5 rounded-full bg-zinc-700" />
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div class="mt-4 flex items-end justify-between gap-3 px-0.5">
+              <div>
+                <h3 class="text-[15px] font-medium text-zinc-100 transition-colors group-hover:text-white">
+                  {project.title}
+                </h3>
+                <p class="mt-1 text-xs text-zinc-500">
+                  {project.stackLabel}
+                </p>
+              </div>
+              <span
+                class="text-sm text-zinc-600 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-zinc-200"
+                aria-hidden="true"
+              >
+                ↗
+              </span>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Engineering Notes -->
+  <section class="mt-20 border-t border-zinc-800/80 pt-10" id="engineering-notes">
+    <div
+      class="flex items-center justify-between gap-4"
+      data-aos="fade-up"
+    >
+      <h2 class="section-heading">Engineering Notes</h2>
+      <a
+        href={hrefFor('/journey')}
+        class="text-xs text-zinc-500 transition-colors hover:text-zinc-200"
+      >
+        All notes →
+      </a>
+    </div>
+
+    <ul class="mt-5 divide-y divide-zinc-800/80 border-b border-zinc-800/80">
+      {
+        recentNotes.map((note, index) => (
+          <li data-aos="fade-up" data-aos-delay={index * 60}>
+            <a
+              href={hrefFor('/journey')}
+              class="group flex flex-col gap-1.5 py-4 transition-colors sm:flex-row sm:items-center sm:justify-between sm:gap-8"
+            >
+              <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-10">
+                <span class="w-36 shrink-0 font-mono text-xs text-zinc-500">
+                  {note.date}
+                </span>
+                <span class="text-sm font-medium text-zinc-200 transition-colors group-hover:text-white">
+                  {note.title}
+                </span>
+              </div>
+              <span
+                class="hidden text-xs text-zinc-600 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-zinc-200 sm:inline"
+                aria-hidden="true"
+              >
+                →
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
   </section>
 </BaseLayout>

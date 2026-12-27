@@ -8,82 +8,39 @@ const hrefFor = (path: string) =>
 
 const links = [
   { href: '/', label: 'Home' },
+  { href: '/projects', label: 'Work' },
+  { href: '/journey', label: 'Notes' },
   { href: '/about', label: 'About' },
-  { href: '/projects', label: 'Projects' },
-  { href: '/journey', label: 'Journey' },
   { href: '/contact', label: 'Contact' },
 ];
 ---
 
-<header class="sticky top-0 z-50 border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md">
+<header class="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-5 sm:pt-6">
   <nav
-    class="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-5 sm:px-8 lg:px-10"
+    class="pointer-events-auto inline-flex items-center gap-0.5 rounded-full border border-zinc-800/90 bg-[#111113]/85 p-1 shadow-[0_8px_32px_rgba(0,0,0,0.45)] backdrop-blur-md sm:gap-1"
     aria-label="Primary navigation"
   >
-    <a
-      href={hrefFor('/')}
-      class="font-mono text-sm font-semibold tracking-tight text-zinc-100 transition-colors hover:text-emerald-400"
-      aria-label="Rinwikun developer home"
-    >
-      <span class="text-emerald-400">&lt;</span>Rinwikun<span class="text-emerald-400">/&gt;</span>
-    </a>
-
-    <div class="flex items-center gap-4 sm:gap-7">
-      {
-        links.map((link) => {
-          const isCurrent = currentPath === link.href;
-          return (
-            <a
-              href={hrefFor(link.href)}
-              class:list={[
-                'text-sm transition-colors',
-                isCurrent
-                  ? 'font-medium text-zinc-100'
-                  : 'text-zinc-500 hover:text-zinc-200',
-              ]}
-              aria-current={isCurrent ? 'page' : undefined}
-            >
-              {link.label}
-            </a>
-          );
-        })
-      }
-      <button
-        id="theme-toggle"
-        type="button"
-        class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-zinc-700 text-zinc-300 transition-colors hover:border-emerald-400 hover:text-emerald-400"
-        aria-label="Switch to light mode"
-        aria-pressed="false"
-      >
-        <svg id="theme-toggle-icon" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
-        </svg>
-      </button>
-    </div>
+    {
+      links.map((link) => {
+        const isCurrent =
+          link.href === '/'
+            ? currentPath === '/'
+            : currentPath === link.href || currentPath.startsWith(`${link.href}/`);
+        return (
+          <a
+            href={hrefFor(link.href)}
+            class:list={[
+              'rounded-full px-3.5 py-1.5 text-[13px] transition-colors duration-200 sm:px-4',
+              isCurrent
+                ? 'bg-zinc-800/90 font-medium text-zinc-100'
+                : 'text-zinc-400 hover:text-zinc-100',
+            ]}
+            aria-current={isCurrent ? 'page' : undefined}
+          >
+            {link.label}
+          </a>
+        );
+      })
+    }
   </nav>
 </header>
-
-<script>
-  const button = document.querySelector<HTMLButtonElement>('#theme-toggle');
-  const icon = document.querySelector<SVGElement>('#theme-toggle-icon');
-
-  const updateThemeButton = (theme: string) => {
-    const isDark = theme === 'dark';
-    button?.setAttribute('aria-label', `Switch to ${isDark ? 'light' : 'dark'} mode`);
-    button?.setAttribute('aria-pressed', String(!isDark));
-    if (icon) {
-      icon.innerHTML = isDark
-        ? '<circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />'
-        : '<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" />';
-    }
-  };
-
-  updateThemeButton(document.documentElement.dataset.theme ?? 'dark');
-  button?.addEventListener('click', () => {
-    const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = nextTheme;
-    document.documentElement.style.colorScheme = nextTheme;
-    localStorage.setItem('portfolio-theme', nextTheme);
-    updateThemeButton(nextTheme);
-  });
-</script>
